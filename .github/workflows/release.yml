@@ -1,9 +1,10 @@
 # Helm chart publishing workflow
 # - Publishes OCI Helm charts from the `main` branch
-# - Triggered only when `chart/Chart.yaml` changes
+# - Validates every push to `main`
+# - Publishes when `chart/Chart.yaml` changes or on manual dispatch
 # - Chart versions must be bumped manually in Chart.yaml
 
-name: Release Helm Chart
+name: Release
 
 env:
   REGISTRY: ghcr.io
@@ -12,21 +13,61 @@ on:
   push:
     branches:
       - main
-    paths:
-      - "chart/Chart.yaml"
   workflow_dispatch:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   ci:
+    name: Validate chart
     uses: ./.github/workflows/ci.yml
 
-  helm-publish:
-    needs: ci
+  chart-change:
+    name: Check changes
     runs-on: ubuntu-latest
+    outputs:
+      should_publish: ${{ steps.check.outputs.should_publish }}
+
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'push'
+        with:
+          fetch-depth: 0
+
+      - name: Check whether to publish
+        id: check
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "$BEFORE" == 0000000000000000000000000000000000000000 ]]; then
+            BEFORE=$(git hash-object -t tree -w /dev/null)
+          elif ! git cat-file -e "$BEFORE^{commit}"; then
+            git fetch --no-tags origin "$BEFORE"
+          fi
+
+          changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- chart/Chart.yaml)
+          if [[ -n "$changed" ]]; then
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  helm-publish:
+    name: Publish chart
+    needs: [ci, chart-change]
+    if: needs.chart-change.outputs.should_publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
 
     steps:
       - name: Checkout code
@@ -48,9 +89,6 @@ jobs:
 
           echo "name=$name" >> $GITHUB_OUTPUT
           echo "version=$version" >> $GITHUB_OUTPUT
-
-      - name: Helm Lint
-        run: helm lint chart/
 
       - name: Package Helm chart
         run: helm package chart/ --destination ./
