@@ -29,6 +29,11 @@ Determine the PostgreSQL host based on the selected mode (simple, external, or c
   {{- end }}
 {{- end }}
 
+{{- /* Keep the pre-imageTag default for upgrades using --reuse-values. */}}
+{{- define "bundledPostgresImage" -}}
+{{- printf "postgres:%s" (.Values.postgres.imageTag | default "16") -}}
+{{- end }}
+
 {{- /*
 Read the CNPG application role name from the existing basic-auth Secret.
 */}}

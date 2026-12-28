@@ -537,6 +537,10 @@
       "description": "Gotenberg service configuration.",
       "type": "object",
       "properties": {
+        "imageTag": {
+          "type": "string",
+          "description": "Tag for the Gotenberg container image."
+        },
         "resources": {
           "title": "Resources",
           "description": "Resource requests and limits for the Gotenberg service.",
@@ -575,6 +579,10 @@
       "description": "PostgreSQL deployment configuration.",
       "type": "object",
       "properties": {
+        "imageTag": {
+          "type": "string",
+          "description": "PostgreSQL image tag for bundled databases and the multitenancy init container."
+        },
         "cnpg": {
           "title": "CloudNativePG",
           "description": "CloudNativePG cluster and backup configuration. Used when postgres.mode is cnpg.",
@@ -789,6 +797,10 @@
         "dbUser"
       ],
       "properties": {
+        "imageTag": {
+          "type": "string",
+          "description": "Tag for the Keycloak container image."
+        },
         "hostnameBackchannelDynamic": {
           "type": ["boolean", "null"],
           "default": null,

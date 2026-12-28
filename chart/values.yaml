@@ -87,6 +87,7 @@ frontend:
       memory: 1Gi
 
 gotenberg:
+  imageTag: "8"
   resources:
     requests:
       cpu: 10m
@@ -129,6 +130,8 @@ postgres:
       storageClassName: ""
 
   host: damap-db
+  # Used by the bundled DAMAP and Keycloak databases and the multitenancy init container.
+  imageTag: "16"
   mode: simple # simple | external | cnpg
   port: 5432
 
@@ -165,6 +168,7 @@ keycloak:
   # null enables dynamic backchannel URLs for localhost or a shared DAMAP hostname.
   # false fixes discovery endpoints to the public hostname, which the backend must be able to reach.
   hostnameBackchannelDynamic: null
+  imageTag: "26.7"
   ingressClass: ""
   persistData: false
   protocol: http

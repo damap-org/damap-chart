@@ -88,7 +88,7 @@ spec:
       }}
       initContainers:
         - name: multitenant-db-check
-          image: postgres:16
+          image: {{ include "bundledPostgresImage" . | quote }}
           resources:
             {{- toYaml .Values.damap.multitenancy.initContainer.resources | nindent 12 }}
           securityContext:
@@ -389,7 +389,8 @@ spec:
             capabilities:
               drop:
                 - "ALL"
-          image: gotenberg/gotenberg:8
+          {{- /* Keep the pre-imageTag default for upgrades using --reuse-values. */}}
+          image: "gotenberg/gotenberg:{{ .Values.gotenberg.imageTag | default "8" }}"
           resources:
             {{- toYaml .Values.gotenberg.resources | nindent 12 }}
 ---
@@ -524,7 +525,7 @@ spec:
       {{- end }}
       containers:
         - name: damap-db
-          image: postgres:16
+          image: {{ include "bundledPostgresImage" . | quote }}
           resources:
             {{- toYaml .Values.postgres.resources | nindent 12 }}
           {{- if .Values.damap.persistData }}
