@@ -76,7 +76,8 @@ spec:
             secretName: damap-realm
       containers:
         - name: keycloak
-          image: quay.io/keycloak/keycloak:26.7
+          {{- /* Keep the pre-imageTag default for upgrades using --reuse-values. */}}
+          image: "quay.io/keycloak/keycloak:{{ .Values.keycloak.imageTag | default "26.7" }}"
           resources:
             {{- toYaml .Values.keycloak.resources | nindent 12 }}
           args:
@@ -204,7 +205,7 @@ spec:
       {{- end }}
       containers:
         - name: keycloak-db
-          image: postgres:16
+          image: {{ include "bundledPostgresImage" . | quote }}
           resources:
             {{- toYaml .Values.keycloak.database.resources | nindent 12 }}
           {{- if .Values.keycloak.persistData }}
