@@ -33,7 +33,7 @@ spec:
       storage: {{ .Values.damap.storageSize }}
 
   {{- /* uses cluster default StorageClass if any of the conditions are not met */}}
-  {{- if .Values.damap.useHostFolder }}
+  {{- if and .Values.damap.useHostFolder (not .Values.openshift) }}
   storageClassName: ""
   {{- else if .Values.damap.storageClassName }}
   storageClassName: "{{ .Values.damap.storageClassName }}"
