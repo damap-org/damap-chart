@@ -34,7 +34,7 @@ spec:
       storage: {{ .Values.keycloak.storageSize }}
 
   {{/* uses cluster default StorageClass if any of the conditions are not met */}}
-  {{- if .Values.keycloak.useHostFolder }}
+  {{- if and .Values.keycloak.useHostFolder (not .Values.openshift) }}
   storageClassName: ""
   {{- else if .Values.keycloak.storageClassName }}
   storageClassName: "{{ .Values.keycloak.storageClassName }}"
