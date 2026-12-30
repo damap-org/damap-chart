@@ -588,6 +588,6 @@ spec:
     app: damap-db
   ports:
     - protocol: TCP
-      port: 5432
+      port: {{ .Values.postgres.port }}
       targetPort: 5432
 {{- end }}
